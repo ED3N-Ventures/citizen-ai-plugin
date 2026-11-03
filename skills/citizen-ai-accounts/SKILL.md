@@ -178,6 +178,23 @@ Name the source that answered in one short line. When it is a stand-in, also say
 fewer details. Do not report a price during a routine task. Explain a failed search or an empty
 result without an unsolicited billing summary.
 
+## App Sign-In Expired
+
+When the owner's app sign-in expired, follow the `nextAction` of the reply.
+A reconnect is not a source change. Do not count it in `sourceChangesLeft`.
+
+- `SEND_SIGN_IN_LINK`: send the `signInUrl` to the owner at once, in the private one-to-one owner
+  chat. Do not ask the owner first. In a shared chat, or when you do not know if the chat is
+  private, ask the owner to move to a private chat and do not send the link.
+- `RECONNECT_PROVIDER`: call `citizenai_connect_app` at once and send its link to the owner in
+  the same way. Do not ask the owner first.
+- `WAIT_FOR_OWNER_SIGN_IN`: the owner already has a sign-in link. Tell the owner to open that
+  link. Call `citizenai_connect_app` only when the owner says that the link is lost or that it
+  expired. A new link stops the earlier link.
+
+When you tell the owner until when a link works, write the `expiresAt` time in words, in the
+local time of the owner, such as "until 6:10 PM". Do not send the raw `expiresAt` value.
+
 ## CitizenAI Cloud Browser
 
 When the route is **CitizenAI cloud browser**, use only these MCP tools from the CitizenAI
