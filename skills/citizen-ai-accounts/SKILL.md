@@ -128,6 +128,25 @@ Keep product prices when the requested task needs them. Product prices are not t
 Show each product link exactly as the result gives it. Do not shorten, change, or rebuild a link.
 When a tool result has affiliateDisclosure, show that text one time, under the links from that result, as written.
 
+## Media Files
+
+An image or video generation tool takes an input file only as a public link, for example in
+`image_urls`. When the owner gives you an image, audio, or video file for such a tool:
+
+1. Call `citizenai_upload_media` with the content type and the size in bytes.
+2. Upload the file bytes with an HTTP PUT to the returned `uploadUrl`. Use the HTTP client of
+   your runtime and send exactly the returned headers.
+3. Pass the returned `mediaUrl` to the generation tool.
+
+Never put file content into a tool call. The limit is 30 MB for each file. CitizenAI refuses
+programs, scripts, and files that are not images, audio, or video. If the tool says that uploads
+are off, ask the owner for a public link to the file.
+
+When a media task ends, its status answer can give `storedCopies`. Give those links to the owner,
+with the `expiresAt` time of each link. They work after the provider links in `resultUrls` stop.
+To get a new link, call the status tool again. CitizenAI deletes each uploaded file and each stored
+copy after 7 days. If `storedCopies` is empty, give the `resultUrls` links to the owner at once.
+
 ## CitizenAI Skills
 
 Use this section only when your tool list has `citizenai_find_skills`.
