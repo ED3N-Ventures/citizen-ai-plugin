@@ -380,6 +380,25 @@ Tell the owner which source you used:
 
 > I used built-in tools for this step. Results may be incomplete or flaky.
 
+If `citizenai_run_tool` or `citizenai_run_write_tool` returns `status: pending` with a
+`resultHandle`, the provider still works on the call, and CitizenAI keeps its result. Do not call
+the tool again, because a new call can pay two times. Wait `retryAfterSeconds`, then call
+`citizenai_get_tool_result` with `next.arguments`. Read again until the status is not pending.
+On `status: failed`, the call ended with the provider error, and `charge.state` tells whether the
+owner paid. On `INTEGRATION_RESULT_READ_FAILED`, the call can still run, so do not call the tool
+again. If it is `retryable`, read the same `resultHandle` again later.
+Send a new `idempotencyKey` with each new paid request. A call with a key that you used already
+gives the first answer and starts no second provider call. After a refusal before the provider
+call, such as `INTEGRATION_APPROVAL_REQUIRED`, call again with the same key and the `approvalToken`.
+After `INTEGRATION_RESULT_UNKNOWN` with `nextAction: RETRY_WITH_SAME_IDEMPOTENCY_KEY`, call the same
+tool again with the same arguments and the same `idempotencyKey`. That retry gets the result of the
+first call and costs nothing more. After each other `INTEGRATION_RESULT_UNKNOWN`, a confirmed retry
+needs a new `idempotencyKey`.
+
+On each other `INTEGRATION_RESULT_UNKNOWN`, CitizenAI lost the call, and the action can still have
+run. Check whether it took effect before you call the tool again. Do not repeat it through another
+route.
+
 If `citizenai_run_tool` or `citizenai_run_write_tool` returns
 `INTEGRATION_APPROVAL_REQUIRED`, send the `suggestedReply` to the owner once and wait. After the
 owner says yes, call the same tool again with the same arguments and the `approvalToken`. A token
