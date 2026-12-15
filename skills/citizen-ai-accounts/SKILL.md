@@ -185,7 +185,8 @@ change the source, unless the reply tells you to ask.
   the owner first.
 - `FIND_ANOTHER_SOURCE`: pick a source from `candidates`. Read its schema, map the arguments to
   that schema, and run it. Do not ask the owner, and do not stop.
-- `OFFER_BACKUP_TO_OWNER`: send the `suggestedReply`, and wait for the owner.
+- `OFFER_BACKUP_TO_OWNER`: the stand-in costs more than the owner approval limit. Send the
+  `suggestedReply`, and wait for the owner.
 
 Each move to another source is one source change. The owner sets how many source changes you
 make before you ask. The reply gives `sourceChangesLeft`.
@@ -193,9 +194,10 @@ After `CALL_BACKUP_TOOL`, the count already includes that call.
 After `FIND_ANOTHER_SOURCE`, subtract one for each source that you try.
 When `sourceChangesLeft` is 0, ask the owner before the next source change.
 
-Name the source that answered in one short line. When it is a stand-in, also say that it gives
-fewer details. Do not report a price during a routine task. Explain a failed search or an empty
-result without an unsolicited billing summary.
+Name the source that answered in one short line. When a reply names a filter or a sort in
+`notApplied`, the stand-in did not apply it. Apply it to the products yourself. Do not report a
+price during a routine task. Explain a failed search or an empty result without an unsolicited
+billing summary.
 
 ## App Sign-In Expired
 
