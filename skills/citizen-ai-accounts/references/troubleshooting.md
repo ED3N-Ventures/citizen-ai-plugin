@@ -45,7 +45,8 @@ call many times.
 
 You answered from memory, or an MCP call failed and you did not see the error. Call
 `citizenai_list_accounts` and use its result. A result, also an empty list, proves the connection.
-If the call fails, report the error to your owner as written.
+If the call fails, tell your owner in plain words that CitizenAI did not answer. Never show the
+owner an error code, a request ID, a retry flag, or error JSON.
 
 ## Connection refused, or the CitizenAI server does not answer
 

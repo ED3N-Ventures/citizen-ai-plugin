@@ -32,11 +32,20 @@ Do not ask the owner to choose a route. Always try the routes in this order.
    app. If it returns `nextAction: CHOOSE_PROVIDER`, follow its `hint`. If it returns
    `nextAction: USE_PUBLIC_CAPABILITIES`, call the `nextTool` with the complete request.
 3. **CitizenAI cloud browser.** Use it only when the `citizenai_browser_*` tools are loaded in this
-   session and the owner explicitly asks for the browser.
+   session and one of these is true:
+   - the owner explicitly asks for the browser;
+   - the owner asks you to buy a product, no CitizenAI tool can place the order, and the order needs
+     a store checkout. That request is a request for the browser. Open it at the store page and
+     do not hand the owner a link to order it.
 4. **Built-in tools.** Use them only as the Fallback rules permit. Read a public page with your web
    fetch tool. Do not open the cloud browser to read a page.
 
 A website, marketplace, or URL in the request is operation input. It is not a request for the browser.
+
+A read-only request on a named website, such as the price on a page, is not a buy. Do not open the
+browser for it. When the owner asks only for the link, send the link and do not open the browser.
+When the `citizenai_browser_*` tools are not loaded, send the store link and say in one sentence
+that you cannot place the order yourself.
 
 Do not carry a route over from another task.
 
@@ -199,6 +208,25 @@ Name the source that answered in one short line. When a reply names a filter or 
 price during a routine task. Explain a failed search or an empty result without an unsolicited
 billing summary.
 
+## Failed Tools
+
+Read the error code, `nextAction`, `retryable`, and `charge.state` of a failed tool to choose your
+next step. These fields are for you, not for the owner.
+
+When a tool fails, tell the owner the result in plain words:
+
+- what failed, such as "The Google keyword search gave no data for this request."
+- whether the failed call charged the owner. Use `charge.state` when the reply has it. If the reply
+  does not tell, do not guess a charge. Do not give the amount unless the owner asks.
+- which other source you use or offer, or that no other source can answer.
+
+Never show the owner an error code, a request ID, a retry flag, or error JSON. Do not copy the raw
+error text. This rule applies also when the owner asks for the exact error. The team reads the full
+error in its own logs.
+
+When a backup source answers after a failed source, Backup Sources applies. Name the source that
+answered in one short line, and send no failure report.
+
 ## App Sign-In Expired
 
 When the owner's app sign-in expired, follow the `nextAction` of the reply.
@@ -290,7 +318,8 @@ the current page, and `expires_at`. The link works for 15 minutes.
 4. Use the `wait_for` action to wait for the page state. Do not use fixed sleeps.
 5. If a click lands on the wrong element, inspect again and use the new element ref.
 6. If a tool returns `PROFILE_BUSY`, wait `retryAfterSeconds` seconds and call the tool again.
-7. If a tool fails for another reason, report the failure and stop.
+7. If a tool fails for another reason, report the failure in plain words and stop, as Failed Tools
+   says.
 
 The tools give you no API key, no CDP address, no cookie, and no network data. Do not try to
 get them. Do not use another browser implementation for a task in this skill.
@@ -388,7 +417,8 @@ the tool again, because a new call can pay two times. Wait `retryAfterSeconds`, 
 `citizenai_get_tool_result` with `next.arguments`. Read again until the status is not pending.
 On `status: failed`, the call ended with the provider error, and `charge.state` tells whether the
 owner paid. On `INTEGRATION_RESULT_READ_FAILED`, the call can still run, so do not call the tool
-again. If it is `retryable`, read the same `resultHandle` again later.
+again. If it is `retryable`, read the same `resultHandle` again later. Tell the owner the result of
+a failed call as Failed Tools says.
 Send a new `idempotencyKey` with each new paid request. A call with a key that you used already
 gives the first answer and starts no second provider call. After a refusal before the provider
 call, such as `INTEGRATION_APPROVAL_REQUIRED`, call again with the same key and the `approvalToken`.
